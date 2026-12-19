@@ -1,3 +1,9 @@
+Unreleased
+----------
+
+* Apply explicit column names and types to every requested sheet.
+* Respect XLSX row limits without returning an extra row or padding short sheets.
+
 0.4.3 - November 8, 2026
 ------------------------
 
