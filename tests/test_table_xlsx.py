@@ -65,6 +65,16 @@ class TestXLSX(agate.AgateTestCase):
         self.assertColumnTypes(table, [agate.Number, agate.Text, agate.Boolean, agate.Date, agate.DateTime])
         self.assertRows(table, [r.values() for r in self.table.rows])
 
+    def test_sheet_multiple_with_explicit_columns(self):
+        tables = agate.Table.from_xlsx(
+            'examples/test_sheets.xlsx', [0, 1], header=False, skip_lines=1,
+            column_names=self.user_provided_column_names, column_types=[agate.Text()] * 5,
+        )
+
+        for table in tables:
+            self.assertColumnNames(table, self.user_provided_column_names)
+            self.assertColumnTypes(table, [agate.Text] * 5)
+
     def test_sheet_multiple(self):
         tables = agate.Table.from_xlsx('examples/test_sheets.xlsx', ['not this sheet', 1])
 
@@ -129,7 +139,18 @@ class TestXLSX(agate.AgateTestCase):
 
         self.assertColumnNames(table, self.column_names)
         self.assertColumnTypes(table, [agate.Number, agate.Text, agate.Boolean, agate.Date, agate.DateTime])
+        self.assertEqual(len(table.rows), 2)
         self.assertRows(table, [r.values() for r in self.table.rows][:2])
+
+    def test_row_limit_boundaries(self):
+        for read_only in (True, False):
+            for limit in (0, 1, 10):
+                with self.subTest(read_only=read_only, limit=limit):
+                    table = agate.Table.from_xlsx(
+                        'examples/test.xlsx', header=False, skip_lines=1,
+                        column_names=self.column_names, read_only=read_only, row_limit=limit,
+                    )
+                    self.assertEqual(len(table.rows), min(limit, len(self.rows)))
 
     def test_row_limit_too_high(self):
         table = agate.Table.from_xlsx('examples/test.xlsx', row_limit=200)

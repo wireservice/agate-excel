@@ -67,6 +67,8 @@ def from_xls(cls, path, sheet=None, skip_lines=0, header=True, encoding_override
             sheets = [sheet]
 
         tables = OrderedDict()
+        supplied_names = kwargs.pop('column_names', None)
+        supplied_types = kwargs.pop('column_types', None)
 
         for i, sheet in enumerate(sheets):
             if isinstance(sheet, str):
@@ -81,7 +83,7 @@ def from_xls(cls, path, sheet=None, skip_lines=0, header=True, encoding_override
                 column_names = []
             else:
                 offset = 0
-                column_names = None
+                column_names = supplied_names
 
             columns = []
             column_types = []
@@ -123,14 +125,8 @@ def from_xls(cls, path, sheet=None, skip_lines=0, header=True, encoding_override
                 for i in range(len(columns[0])):
                     rows.append([c[i] for c in columns])
 
-            if 'column_names' in kwargs:
-                if not header:
-                    column_names = kwargs['column_names']
-                del kwargs['column_names']
-
-            if 'column_types' in kwargs:
-                column_types = kwargs['column_types']
-                del kwargs['column_types']
+            if supplied_types is not None:
+                column_types = supplied_types
 
             tables[sheet.name] = agate.Table(rows, column_names, column_types, **kwargs)
 
