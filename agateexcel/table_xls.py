@@ -191,20 +191,12 @@ def normalize_dates(values, datemode=0):
             normalized.append(None)
             continue
 
-        v_tuple = xlrd.xldate.xldate_as_datetime(v, datemode).timetuple()
-
-        if v_tuple[3:6] == (0, 0, 0):
-            # Date only
-            normalized.append(datetime.date(*v_tuple[:3]))
-            with_date = True
-        elif v_tuple[:3] == (0, 0, 0):
-            # Time only
-            normalized.append(datetime.time(*v_tuple[3:6]))
-            with_time = True
+        dt = xlrd.xldate.xldate_as_datetime(v, datemode)
+        with_date = True
+        if dt.time() == datetime.time.min:
+            normalized.append(dt.date())
         else:
-            # Date and time
-            normalized.append(datetime.datetime(*v_tuple[:6]))
-            with_date = True
+            normalized.append(dt)
             with_time = True
 
     return (normalized, with_date, with_time)
