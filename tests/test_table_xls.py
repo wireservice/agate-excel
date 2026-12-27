@@ -2,7 +2,7 @@ import datetime
 
 import agate
 
-import agateexcel  # noqa: F401
+from agateexcel.table_xls import normalize_dates
 
 
 class TestXLS(agate.AgateTestCase):
@@ -118,6 +118,16 @@ class TestXLS(agate.AgateTestCase):
         self.assertRows(table, [
             [datetime.date(1900, 1, 1)],
         ])
+
+    def test_fractional_seconds(self):
+        for datemode, date in ((0, datetime.date(2023, 3, 15)), (1, datetime.date(2027, 3, 16))):
+            with self.subTest(datemode=datemode):
+                for seconds, expected_time in ((0.5, datetime.time(microsecond=500000)),
+                                               (30.75, datetime.time(second=30, microsecond=750000))):
+                    values, with_date, with_time = normalize_dates([45000 + seconds / 86400], datemode)
+                    self.assertEqual(values, [datetime.datetime.combine(date, expected_time)])
+                    self.assertTrue(with_date)
+                    self.assertTrue(with_time)
 
     def test_mixed_types(self):
         table = agate.Table.from_xls('examples/test_mixed_types.xls')
