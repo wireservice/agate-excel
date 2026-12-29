@@ -1,7 +1,7 @@
 0.4.4 - Unreleased
 ------------------
 
-* fix: The wheel no longer installs the ``docs`` and ``examples`` directories as top-level packages.
+* fix: Installing agate-excel no longer installs the ``docs`` and ``examples`` directories as top-level packages.
 
 0.4.3 - November 8, 2026
 ------------------------
