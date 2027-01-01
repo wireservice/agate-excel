@@ -4,6 +4,7 @@ This module contains the XLSX extension to :class:`Table <agate.table.Table>`.
 
 import datetime
 from collections import OrderedDict
+from itertools import islice
 
 import agate
 import openpyxl
@@ -51,6 +52,7 @@ def from_xlsx(cls, path, sheet=None, skip_lines=0, header=True, read_only=True,
         sheets = [sheet]
 
     tables = OrderedDict()
+    supplied_names = kwargs.pop('column_names', None)
 
     for i, sheet in enumerate(sheets):
         if isinstance(sheet, str):
@@ -68,7 +70,7 @@ def from_xlsx(cls, path, sheet=None, skip_lines=0, header=True, read_only=True,
         else:
             sheet = book.active
 
-        column_names = None
+        column_names = supplied_names
         offset = 0
         rows = []
 
@@ -88,12 +90,9 @@ def from_xlsx(cls, path, sheet=None, skip_lines=0, header=True, read_only=True,
             column_names = [None if c.value is None else str(c.value) for row in sheet_header for c in row]
             offset = 1
 
-        if row_limit is None:
-            sheet_rows = sheet.iter_rows(min_row=1 + skip_lines + offset)
-        else:
-            sheet_rows = sheet.iter_rows(min_row=1 + skip_lines + offset, max_row=1 + skip_lines + offset + row_limit)
+        sheet_rows = sheet.iter_rows(min_row=1 + skip_lines + offset)
 
-        for i, row in enumerate(sheet_rows):
+        for row in islice(sheet_rows, row_limit):
             values = []
 
             for c in row:
@@ -113,11 +112,6 @@ def from_xlsx(cls, path, sheet=None, skip_lines=0, header=True, read_only=True,
                 values.append(value)
 
             rows.append(values)
-
-        if 'column_names' in kwargs:
-            if not header:
-                column_names = kwargs['column_names']
-            del kwargs['column_names']
 
         tables[sheet.title] = agate.Table(rows, column_names, **kwargs)
 

@@ -65,6 +65,16 @@ class TestXLS(agate.AgateTestCase):
         self.assertColumnTypes(table, [agate.Number, agate.Text, agate.Boolean, agate.Date, agate.DateTime])
         self.assertRows(table, [r.values() for r in self.table.rows])
 
+    def test_sheet_multiple_with_explicit_columns(self):
+        tables = agate.Table.from_xls(
+            'examples/test_sheets.xls', [0, 1], header=False, skip_lines=1,
+            column_names=self.user_provided_column_names, column_types=[agate.Text()] * 5,
+        )
+
+        for table in tables:
+            self.assertColumnNames(table, self.user_provided_column_names)
+            self.assertColumnTypes(table, [agate.Text] * 5)
+
     def test_sheet_multiple(self):
         tables = agate.Table.from_xls('examples/test_sheets.xls', ['not this sheet', 1])
 
