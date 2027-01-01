@@ -1,8 +1,9 @@
-Unreleased
-----------
+0.4.4 - Unreleased
+------------------
 
-* Apply explicit column names and types to every requested sheet.
-* Respect XLSX row limits without returning an extra row or padding short sheets.
+* fix: Installing agate-excel no longer installs the ``docs`` and ``examples`` directories as top-level packages. (:pr:`70`)
+* fix: Apply explicit column names and types to every requested sheet. (:pr:`71`)
+* fix: Respect XLSX row limits without returning an extra row or padding short sheets. (:pr:`71`)
 
 0.4.3 - November 8, 2026
 ------------------------
